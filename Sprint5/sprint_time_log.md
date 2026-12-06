@@ -37,14 +37,14 @@ The expected minimum amount of time each Sprint for each category is as follows:
 | 12/02/26 |  3:30    |  IM    |   Fixing git issues and engineering prompt |     330     |
 | 12/03/26 |  5:30    |  IM    |   Giving Codex prompt and building on it   |     30      |
 | 12/03/26 |  7:00    |  IM    |   Adding levels to the game                |     180     |
-| 12/05/26 |  6:00    |  IM    |   Finishing touches, refining              |
+| 12/05/26 |  6:00    |  IM    |   Finishing touches, refining              |     120     |
 _Note: Add more rows as needed._
 
 ## Sprint Totals
 
 |Categroy                       |Total Time (Hours:Minutes)|
 |-------------------------------|:------------------------:|
-|IM - Individual Module         |          8:00            |
+|IM - Individual Module         |          10:00            |
 |TP - Team Project              |          4:00            |
 |MTG - Class Meetings           |          4:00            |
 |**TOTAL**                      |                          |
