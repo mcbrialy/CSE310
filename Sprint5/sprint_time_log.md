@@ -27,7 +27,7 @@ The expected minimum amount of time each Sprint for each category is as follows:
 |Date      |Start Time|Category|Description                                 |Total Minutes|
 |----------|----------|:------:|--------------------------------------------|:-----------:|
 | 11/16/26 |  10:15   |  MTG   |      Class                                 |     60      |
-| 11/16/26 |  10:15   |  TP    |  Worked on team project                    |     60      |
+| 11/16/26 |  10:15   |  TP    |  Worked on team project                    |     115     |
 | 11/18/26 |  10:15   |  MTG   |      Class                                 |     60      |
 | 11/18/26 |  10:15   |  TP    |  Worked on team project                    |     60      |
 | 11/20/26 |  10:15   |  MTG   |      Class                                 |     60      |
@@ -36,14 +36,15 @@ The expected minimum amount of time each Sprint for each category is as follows:
 | 12/02/26 |  11:00   |  TP    |  Presented team project                    |     15      |
 | 12/02/26 |  3:30    |  IM    |   Fixing git issues and engineering prompt |     330     |
 | 12/03/26 |  5:30    |  IM    |   Giving Codex prompt and building on it   |     30      |
-| 12/03/26 |  7:00    |  IM    |   Adding levels to the game                |  
+| 12/03/26 |  7:00    |  IM    |   Adding levels to the game                |     180     |
+| 12/05/26 |  6:00    |  IM    |   Finishing touches, refining              |
 _Note: Add more rows as needed._
 
 ## Sprint Totals
 
 |Categroy                       |Total Time (Hours:Minutes)|
 |-------------------------------|:------------------------:|
-|IM - Individual Module         |          6:00            |
-|TP - Team Project              |          3:15            |
+|IM - Individual Module         |          8:00            |
+|TP - Team Project              |          4:00            |
 |MTG - Class Meetings           |          4:00            |
 |**TOTAL**                      |                          |

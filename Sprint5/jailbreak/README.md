@@ -56,7 +56,7 @@ The exact ASCII rows, marker coordinates, patrol waypoints, and expected metrics
 
 ## Guard chase
 
-Levels 1–4 remain patrol-only. Levels 5–10 start in `PATROL`; visible Player centers within 192 gameplay pixels and unobstructed by wall-only raycast can enter `CHASE`. Chase routes through walkable tiles with BFS neighbor order up, right, down, left. The Guard remembers the last visible tile for one active physics second, then returns to the stored patrol waypoint and resumes patrol. Every level load resets chase state.
+Levels 1–4 remain patrol-only. Levels 5–10 start in `PATROL`; visible Player centers within 192 gameplay pixels and unobstructed by wall-only raycast can enter `CHASE`. Chase routes through walkable tiles with BFS neighbor order up, right, down, left. When line of sight is lost, the Guard remains in `CHASE` and pursues the last visible tile for a level-scaled memory duration: 0.5 seconds on Level 5, increasing by 0.1 seconds per level through 1.0 second on Level 10. On the first physics update where the configured duration is reached or exceeded, the Guard returns to the stored patrol waypoint and resumes patrol. Regaining visibility resets the memory timer and resumes pursuit. Every level load resets chase state.
 
 ## Verification
 

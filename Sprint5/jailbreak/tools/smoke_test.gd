@@ -40,7 +40,7 @@ func _report(name: String, passed: bool, reason: String = "") -> void:
 		print("Test %d - %s: FAIL: %s" % [test_number, name, reason])
 
 func _on_watchdog_timeout() -> void:
-	if test_number < 11:
+	if test_number < 16:
 		failures += 1
 		print("Watchdog: FAIL: 60-second limit expired")
 
@@ -139,6 +139,68 @@ func _test_chase_levels() -> void:
 	var guard_node: Guard = _node("Main/Guard")
 	var passed: bool = guard_node.chase_enabled and guard_node.state == Guard.State.PATROL and guard_node.speed == 100.0
 	_report("Chase readiness", passed, "Level 5 did not start in patrol with chase enabled")
+	var expected_durations: Array[float] = [0.5, 0.6, 0.7, 0.8, 0.9, 1.0]
+	var duration_passed: bool = true
+	for level: int in range(5, 11):
+		await _load_level(level)
+		guard_node = _node("Main/Guard") as Guard
+		duration_passed = duration_passed and is_equal_approx(guard_node._get_chase_memory_seconds(), expected_durations[level - 5])
+	_report("Scaled chase memory", duration_passed, "Level-scaled chase duration did not match 0.5-1.0 seconds")
+	await _load_level(5)
+	paused = true
+	guard_node = _node("Main/Guard") as Guard
+	var player: Player = _node("Main/Player") as Player
+	guard_node.state = Guard.State.CHASE
+	guard_node.returning = false
+	guard_node.return_waypoint_index = 1
+	guard_node.memory_elapsed = 0.0
+	guard_node.last_visible_tile = MazeData.find_tile("P", MazeData.rows_for(5))
+	guard_node.chase_segment_target = Vector2i(-1, -1)
+	guard_node.position = MazeData.tile_to_pixel(9, 7)
+	guard_node._update_chase(0.1)
+	var before_timeout: bool = guard_node.state == Guard.State.CHASE and not guard_node.returning and is_equal_approx(guard_node.memory_elapsed, 0.1)
+	guard_node._update_chase(0.4)
+	var after_timeout: bool = guard_node.state == Guard.State.CHASE and guard_node.returning and is_equal_approx(guard_node.memory_elapsed, 0.5)
+	_report("Chase memory timing", before_timeout and after_timeout, "Guard did not wait for the Level 5 memory threshold")
+	await _load_level(5)
+	guard_node = _node("Main/Guard") as Guard
+	player = _node("Main/Player") as Player
+	player.position = MazeData.tile_to_pixel(18, 8)
+	guard_node.state = Guard.State.CHASE
+	guard_node.returning = false
+	guard_node.memory_elapsed = 0.0
+	guard_node.last_visible_tile = Vector2i(2, 8)
+	guard_node.chase_segment_target = Vector2i(-1, -1)
+	guard_node.position = MazeData.tile_to_pixel(2, 8)
+	guard_node._update_chase(0.1)
+	var last_tile_passed: bool = guard_node.state == Guard.State.CHASE and not guard_node.returning and guard_node.chase_segment_target == Vector2i(-1, -1)
+	_report("Last-known tile hold", last_tile_passed, "Guard returned before its memory timer expired at the last-known tile")
+	await _load_level(5)
+	guard_node = _node("Main/Guard") as Guard
+	player = _node("Main/Player") as Player
+	guard_node.position = player.position
+	guard_node.state = Guard.State.CHASE
+	guard_node.returning = true
+	guard_node.memory_elapsed = 0.4
+	guard_node.last_visible_tile = Vector2i(2, 8)
+	guard_node.chase_segment_target = Vector2i(-1, -1)
+	guard_node._update_chase(0.1)
+	var recovery_passed: bool = not guard_node.returning and guard_node.state == Guard.State.CHASE and is_equal_approx(guard_node.memory_elapsed, 0.0)
+	_report("Chase visibility recovery", recovery_passed, "Regaining visibility did not cancel the return")
+	await _load_level(5)
+	guard_node = _node("Main/Guard") as Guard
+	player = _node("Main/Player") as Player
+	player.position = MazeData.tile_to_pixel(18, 8)
+	guard_node.state = Guard.State.CHASE
+	guard_node.returning = true
+	guard_node.memory_elapsed = 0.5
+	guard_node.last_visible_tile = Vector2i(2, 8)
+	guard_node.chase_segment_target = Vector2i(-1, -1)
+	guard_node.position = guard_node.waypoints[guard_node.return_waypoint_index]
+	guard_node._update_chase(0.0)
+	var return_passed: bool = guard_node.state == Guard.State.PATROL and not guard_node.returning and guard_node.last_visible_tile == Vector2i(-1, -1)
+	_report("Chase return completion", return_passed, "Return completion did not restore patrol state")
+	paused = false
 
 func _test_disconnected_fixture() -> void:
 	var rows: Array[String] = MazeData.rows_for(2)

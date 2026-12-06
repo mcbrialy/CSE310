@@ -9,6 +9,8 @@ signal caught_player
 var waypoints: Array[Vector2] = []
 var current_waypoint_index: int = 1
 const ARRIVAL_TOLERANCE: float = 4.0
+const CHASE_MEMORY_BASE_SECONDS: float = 0.5
+const CHASE_MEMORY_INCREMENT_SECONDS: float = 0.1
 enum State { PATROL, CHASE }
 var state: State = State.PATROL
 var level_number: int = 1
@@ -48,6 +50,10 @@ func configure(selected_level: int) -> void:
 	last_visible_tile = Vector2i(-1, -1)
 	chase_segment_target = Vector2i(-1, -1)
 	position = waypoints[0]
+
+func _get_chase_memory_seconds() -> float:
+	var chase_level_index: int = maxi(level_number - 5, 0)
+	return CHASE_MEMORY_BASE_SECONDS + float(chase_level_index) * CHASE_MEMORY_INCREMENT_SECONDS
 
 func _physics_process(delta: float) -> void:
 	if chase_enabled and get_tree().paused == false:
@@ -117,13 +123,11 @@ func _update_chase(delta: float) -> void:
 		return
 	if state != State.CHASE:
 		return
-	memory_elapsed += delta
-	# Once the player is no longer visible, immediately abandon the chase and
-	# route back to the patrol loop. This avoids a frozen chase state when the
-	# last-known tile has no remaining segment.
 	if not returning:
-		returning = true
-		chase_segment_target = Vector2i(-1, -1)
+		memory_elapsed += delta
+		if memory_elapsed >= _get_chase_memory_seconds():
+			returning = true
+			chase_segment_target = Vector2i(-1, -1)
 	if returning:
 		var return_tile: Vector2i = _waypoint_tile(return_waypoint_index)
 		if _current_tile() == return_tile or position.distance_to(waypoints[return_waypoint_index]) <= ARRIVAL_TOLERANCE:
@@ -131,18 +135,20 @@ func _update_chase(delta: float) -> void:
 			current_waypoint_index = (return_waypoint_index + 1) % waypoints.size()
 			returning = false
 			memory_elapsed = 0.0
+			last_visible_tile = Vector2i(-1, -1)
 			chase_segment_target = Vector2i(-1, -1)
 			return
 		if chase_segment_target == Vector2i(-1, -1) or position.distance_to(MazeData.tile_to_pixel(chase_segment_target.x, chase_segment_target.y)) <= ARRIVAL_TOLERANCE:
 			chase_segment_target = _next_path_step(_current_tile(), return_tile)
 	else:
-		if chase_segment_target == Vector2i(-1, -1) or position.distance_to(MazeData.tile_to_pixel(chase_segment_target.x, chase_segment_target.y)) <= ARRIVAL_TOLERANCE:
+		if _current_tile() != last_visible_tile and (chase_segment_target == Vector2i(-1, -1) or position.distance_to(MazeData.tile_to_pixel(chase_segment_target.x, chase_segment_target.y)) <= ARRIVAL_TOLERANCE):
 			chase_segment_target = _next_path_step(_current_tile(), last_visible_tile)
 	if returning and chase_segment_target == Vector2i(-1, -1):
 		state = State.PATROL
 		current_waypoint_index = (return_waypoint_index + 1) % waypoints.size()
 		returning = false
 		memory_elapsed = 0.0
+		last_visible_tile = Vector2i(-1, -1)
 
 func _snap_to_chase_segment() -> void:
 	if chase_segment_target == Vector2i(-1, -1):

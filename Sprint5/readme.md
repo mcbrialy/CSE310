@@ -6,11 +6,14 @@ A game where the character attempts to jailbreak from a prison. A guard patrols 
 
 Steps to build and/or run the software:
 
-1. 
+1. Double-click on the project.godot file. 
+2. In the top right of the screen, press the play button
 
 Instructions for using the software:
 
-1. 
+1. Use WASD or arrow keys to move the player square around.
+2. Make it to the green exit square without getting caught by the red guard.
+3. Make it to Level 10 to win!
 
 ## Development Environment
 
@@ -30,6 +33,7 @@ I found these websites useful in developing this software:
 
 The following items I plan to fix, improve, and/or add to this project in the future:
 
-* [ ] 
-* [ ] 
-* [ ] 
+* [ ] Make the player, guard, and exit distguishable sprites 
+* [ ] Add levels that instruct the player before beginning actual levels
+* [ ] Add save and load features
+* [ ] Add music and sound effects
