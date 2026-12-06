@@ -47,4 +47,4 @@ _Note: Add more rows as needed._
 |IM - Individual Module         |          10:00            |
 |TP - Team Project              |          4:00            |
 |MTG - Class Meetings           |          4:00            |
-|**TOTAL**                      |                          |
+|**TOTAL**                      |          18                |
